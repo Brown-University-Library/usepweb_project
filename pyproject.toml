@@ -5,7 +5,7 @@ description = "Code for USEP webapp."
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
-    "Django~=4.2.0",
+    "Django~=5.2.0",
     "lxml~=6.1.3",
     "requests==2.25.1",
     "python-dotenv~=1.0.0",
@@ -22,3 +22,9 @@ staging = [
 prod = [ 
     "mysqlclient==1.4.6", 
     ]
+
+[tool.uv]
+required-version = ">=0.13.6"
+constraint-dependencies = [
+    "django>=5.2.20",
+]
