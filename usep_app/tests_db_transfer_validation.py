@@ -57,6 +57,7 @@ class DbTransferValidationCommandTest(TestCase):
 
     def setUp(self):
         """ Creates rows that should round-trip through the fixture. """
+        databases = {"default", "db_transfer_import_target"}
         user_model = get_user_model()
         user_model.objects.create_superuser(username='admin-test', email='admin@example.edu', password='secret')
         collection = models.FlatCollection(
