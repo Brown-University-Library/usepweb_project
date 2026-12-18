@@ -54,6 +54,7 @@ class DbTransferValidationHelperTest(TestCase):
 
 class DbTransferValidationCommandTest(TestCase):
     """ Checks db_transfer_validation management-command workflows. """
+    databases = {"default", "db_transfer_import_target"}
 
     def setUp(self):
         """ Creates rows that should round-trip through the fixture. """
