@@ -54,7 +54,7 @@ class DbTransferValidationHelperTest(TestCase):
 
 class DbTransferValidationCommandTest(TestCase):
     """ Checks db_transfer_validation management-command workflows. """
-
+    
     def setUp(self):
         """ Creates rows that should round-trip through the fixture. """
         user_model = get_user_model()
