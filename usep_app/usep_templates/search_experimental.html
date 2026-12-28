@@ -21,10 +21,6 @@
   <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
   <symbol id="filters" viewBox="0 0 24 24"><path d="M3 5h4m5 0h9M3 12h10m5 0h3M3 19h4m5 0h9"/><circle cx="9.5" cy="5" r="2.3"/><circle cx="15.5" cy="12" r="2.3"/><circle cx="9.5" cy="19" r="2.3"/></symbol>
   <symbol id="close" viewBox="0 0 24 24"><path d="M6 6 18 18M6 18 18 6"/></symbol>
-  <symbol id="stone" viewBox="0 0 52 58">
-   <path fill="#ede7d9" d="m6 14 19-10 21 10-2 5-2 1v30H9V20l-2-1Z"/>
-   <path d="M6 15h40M9 20h33M12 47h27M6 51h40v4H6zM17 12l8-4 8 4M13 22v23M38 22v23M17 27h6m3 0h8m-17 5h11m3 0h3m-17 5h5m3 0h9m-14 5h11"/>
-  </symbol>
 </svg>
 
   <div class="title-row">
@@ -48,7 +44,7 @@
        Leave the text blank to search by filters alone.</p>
     <p>Choose multiple values in a field to match any of them. Every field you use must match.
        Inclusive dates can overlap the selected years. Exclusive dates must fall entirely inside them.</p>
-    <p>Bookmark the results to save your search, filters and page number. The drawings beside results are placeholders.</p>
+    <p>Bookmark the results to save your search, filters and page number.</p>
   </dialog>
   <noscript>
     Enable JavaScript to use this search, or <a href="{% url 'search_url' %}">use the regular search</a>.
@@ -60,6 +56,8 @@
   </p>
   <form id="searchform" novalidate autocomplete="off" role="search" hidden
         data-index-url="{% url 'search_experimental_index_url' %}"
+        data-image-base="{{ image_base }}"
+        data-missing-image="{% static 'usep/images/NoImageAvailable.jpg' %}"
         data-inscription-url="{% url 'inscription_url' 'INSCRIPTION_ID' %}"
         data-collection-url="{% url 'collection_url' 'COLLECTION_CODE' %}">
     <div class="query">

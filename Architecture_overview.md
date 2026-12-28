@@ -71,6 +71,7 @@ The current indexer does not write this file automatically. Prepare one UTF-8 JS
 | `catalog.directory` | Collection codes mapped to display names. |
 | `catalog.labels` | For each of the seven advanced filters, a mapping from stored values to display labels. |
 | `catalog.rows` | An array of inscriptions. Each row has an `id`, collection code `col`, description `desc`, years `start` and `end` (or `null`), and filter values `f`. Each of the ten filter keys in `f` holds an array of distinct values. Use an empty array for missing values. |
+| `catalog.rows[].graphic_name` | Optional first image reference from the indexer's `first_image_url()`. The browser uses a full HTTP or HTTPS URL directly and looks up filenames under `USEPWEB__INSCRIPTIONS_URL_SEGMENT`. Missing or unavailable images use the same fallback as the regular search. |
 | `lunrIndex` | A serialized Lunr 2.3.9 index with a single `text` field. Add rows in array order, using the zero-based row number as the string reference. Disable the default pipelines and split text using the same rules as `tokens()` in [search_experimental.js](usep_app/static/usep/js/search_experimental.js). |
 | `dataRevision` | Optional source revision identifying the XML used for this file. |
 

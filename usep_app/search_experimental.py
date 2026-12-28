@@ -20,7 +20,8 @@ def search_form(request: HttpRequest) -> HttpResponse:
     Displays the browser search page without querying Solr.
     Called by: Django's URL dispatcher.
     """
-    return render(request, 'usep_templates/search_experimental.html')
+    context = {'image_base': settings_app.INSCRIPTIONS_URL_SEGMENT.rstrip('/')}
+    return render(request, 'usep_templates/search_experimental.html', context)
 
 
 @require_safe

@@ -514,6 +514,28 @@ function setupSearch({ catalog: { rows, labels, directory }, lunrIndex }) {
       };
     }
   }
+  function thumbnail(row) {
+    const image = el('img', 'thumb');
+    image.loading = 'lazy';
+    image.decoding = 'async';
+    image.referrerPolicy = 'no-referrer';
+    const showMissing = () => {
+      image.alt = 'No image available';
+      image.src = form.dataset.missingImage;
+    };
+    const graphic = row.graphic_name;
+    if (!graphic) {
+      showMissing();
+    } else {
+      image.alt = 'Inscription ' + row.id;
+      image.addEventListener('error', showMissing, { once: true });
+      image.src = /^https?:\/\//i.test(graphic)
+        ? graphic
+        : form.dataset.imageBase + '/' + encodeURIComponent(graphic);
+    }
+    return image;
+  }
+
   // Keep Lunr's ranking within each collection, then display one page.
   function renderItems(hits, p) {
     const pages = Math.ceil(hits.length / pageSize);
@@ -567,7 +589,7 @@ function setupSearch({ catalog: { rows, labels, directory }, lunrIndex }) {
       if (p.get('notBefore')) details.push(year(r.start) + ' – ' + year(r.end));
       if (r.f.fake[0] === 'fake') details.push('Forgery');
       info.append(el('p', 'meta', details.join('  ·  ')));
-      li.append(icon('stone', 'thumb'), info);
+      li.append(thumbnail(r), info);
       list.append(li);
     }
     if (pages > 1) {

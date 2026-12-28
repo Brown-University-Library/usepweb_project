@@ -589,18 +589,12 @@ dialog p {
   overflow-wrap: anywhere;
 }
 .thumb {
-  width: 59px;
-  height: 66px;
-  padding: 6px;
+  width: 60px;
+  height: 60px;
+  object-fit: contain;
   border: 1px solid #ded9cc;
   border-radius: 3px;
   background: #efede5;
-  color: #8e846a;
-  stroke: currentColor;
-  stroke-width: 1.25;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  fill: none;
   flex: none;
 }
 #content .row a {
@@ -764,7 +758,7 @@ details.active summary {
   }
   .thumb {
     width: 48px;
-    height: 56px;
+    height: 48px;
   }
 }
 /* Fit the existing image links and license on small screens. */

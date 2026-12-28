@@ -2,6 +2,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
+from django.contrib.staticfiles.storage import staticfiles_storage
 from django.http import FileResponse, HttpResponseNotModified, JsonResponse
 from django.test import SimpleTestCase
 from django.urls import reverse
@@ -39,6 +40,17 @@ class ExperimentalSearchTest(SimpleTestCase):
         self.assertContains(response, 'usep/js/search_experimental.js')
         self.assertContains(response, f'data-index-url="{self.index_url}"')
         self.assertNotContains(response, str(self.index))
+
+    def test_thumbnail_sources(self) -> None:
+        """
+        Checks that image filenames and missing images use the same locations as regular search.
+        """
+        fallback = staticfiles_storage.url('usep/images/NoImageAvailable.jpg')
+        for base in ('/catalog-images', '/catalog-images/'):
+            with self.subTest(base=base), patch.object(settings_app, 'INSCRIPTIONS_URL_SEGMENT', base):
+                response = self.client.get(reverse('search_experimental_url'))
+                self.assertContains(response, 'data-image-base="/catalog-images"')
+                self.assertContains(response, f'data-missing-image="{fallback}"')
 
     def test_browser_can_reuse_data_until_file_is_replaced(self) -> None:
         """
