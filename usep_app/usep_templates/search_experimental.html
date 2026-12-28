@@ -55,7 +55,7 @@
     <a href="{% url 'search_url' %}">use the regular search</a>.
   </p>
   <form id="searchform" novalidate autocomplete="off" role="search" hidden
-        data-index-url="{% url 'search_experimental_index_url' %}"
+        data-index-url="{{ index_url }}"
         data-image-base="{{ image_base }}"
         data-missing-image="{% static 'usep/images/NoImageAvailable.jpg' %}"
         data-inscription-url="{% url 'inscription_url' 'INSCRIPTION_ID' %}"

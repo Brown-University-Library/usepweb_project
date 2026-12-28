@@ -62,7 +62,12 @@ There are several sources of page content.
 
 Open `/usep/search_experimental/` to try the browser search. The header’s Search link still opens the regular Solr search. Set `USEPWEB__LUNR_INDEX_PATH` in `.env` to the prepared JSON file. Relative paths start in the folder containing `.env`. The file is public to anyone who can open the page.
 
-Django serves the template and streams the file at `search_experimental/index.json`. The browser uses Lunr for text matches and JavaScript for dates, filters, counts and paging. Bookmark the results URL to keep those choices. Everything after `#` stays in the browser when it requests the page.
+Django puts the index URL in the search form's `data-index-url` attribute. The browser fetches the JSON file from that URL.
+
+- If the file is inside `USEPWEB__STATIC_ROOT`, Django uses `USEPWEB__STATIC_URL` and the path within that directory. For example, with a static URL of `/static/`, Apache can serve `search/usep-search.json` directly at `/static/search/usep-search.json`. Keep this path separate from files that Django collects. Running `collectstatic --clear` deletes the generated file.
+- Otherwise, Django streams the file at `search_experimental/index.json`. This lets local development use a file beside the project without running Apache.
+
+The browser uses Lunr for text matches and JavaScript for dates, filters, counts and paging. Bookmark the results URL to keep those choices. Everything after `#` stays in the browser when it requests the page.
 
 The current indexer does not write this file automatically. Prepare one UTF-8 JSON object with these fields together so the search results point to the right inscriptions.
 
@@ -75,7 +80,7 @@ The current indexer does not write this file automatically. Prepare one UTF-8 JS
 | `lunrIndex` | A serialized Lunr 2.3.9 index with a single `text` field. Add rows in array order, using the zero-based row number as the string reference. Disable the default pipelines and split text using the same rules as `tokens()` in [search_experimental.js](usep_app/static/usep/js/search_experimental.js). |
 | `dataRevision` | Optional source revision identifying the XML used for this file. |
 
-Write a new file and replace the previous one when the new file is complete. Open pages keep using the copy they loaded. Reloading checks for a replacement and avoids downloading an unchanged file again.
+Write a new file and replace the previous one when the new file is complete. Open pages keep using the copy they loaded. On reload, the Django endpoint checks for a replacement and avoids sending an unchanged file again. For the static URL, the web server's cache settings determine when the browser checks for updates.
 
 
 ## What the indexer prepares

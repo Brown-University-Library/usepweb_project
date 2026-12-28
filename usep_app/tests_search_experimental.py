@@ -41,6 +41,31 @@ class ExperimentalSearchTest(SimpleTestCase):
         self.assertContains(response, f'data-index-url="{self.index_url}"')
         self.assertNotContains(response, str(self.index))
 
+    def test_page_uses_static_url_for_index_under_static_root(self) -> None:
+        """
+        Checks that absolute and relative paths use the configured static URL and preserve subdirectories.
+        """
+        folder = self.index.parent
+        relative = Path('static/search/usep search.json')
+        with self.settings(BASE_DIR=folder / 'project', STATIC_ROOT=folder / 'static', STATIC_URL='/assets/'):
+            for filename in (folder / relative, relative):
+                with self.subTest(filename=filename), patch.object(settings_app, 'LUNR_INDEX_PATH', str(filename)):
+                    response = self.client.get(reverse('search_experimental_url'))
+                    self.assertContains(response, 'data-index-url="/assets/search/usep%20search.json"')
+                    self.assertNotContains(response, str(folder))
+
+    def test_page_uses_django_url_for_index_outside_static_root(self) -> None:
+        """
+        Checks that a similar folder name or a path leaving the static directory keeps the Django URL.
+        """
+        folder = self.index.parent
+        with self.settings(BASE_DIR=folder / 'project', STATIC_ROOT=folder / 'static'):
+            for filename in ('static-backup/catalog.json', 'static/../catalog.json', None):
+                with self.subTest(filename=filename), patch.object(settings_app, 'LUNR_INDEX_PATH', filename):
+                    response = self.client.get(reverse('search_experimental_url'))
+                    self.assertContains(response, f'data-index-url="{self.index_url}"')
+                    self.assertNotContains(response, str(folder))
+
     def test_thumbnail_sources(self) -> None:
         """
         Checks that image filenames and missing images use the same locations as regular search.
