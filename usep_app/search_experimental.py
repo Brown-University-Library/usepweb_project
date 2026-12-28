@@ -23,7 +23,7 @@ def _index_path() -> Path | None:
     Interprets relative index paths from the directory containing .env.
     Called by: _index_url() and search_index()
     """
-    filename = settings_app.LUNR_INDEX_PATH
+    filename: str | None = settings_app.LUNR_INDEX_PATH
     index_path: Path | None = Path(settings.BASE_DIR).parent / filename if filename else None
     return index_path
 
@@ -33,14 +33,13 @@ def _index_url() -> str:
     Uses the static URL for files under STATIC_ROOT and the Django endpoint elsewhere.
     Called by: search_form()
     """
-    index_url = reverse('search_experimental_index_url')
-    path = _index_path()
+    index_url: str = reverse('search_experimental_index_url')
+    path: Path | None = _index_path()
     if path is not None and settings.STATIC_ROOT:
-        index_path = path.resolve()
-        static_root = Path(settings.STATIC_ROOT).resolve()
+        index_path: Path = path.resolve()
+        static_root: Path = Path(settings.STATIC_ROOT).resolve()
         if static_root in index_path.parents:
             index_url = static(index_path.relative_to(static_root).as_posix())
-            # return static(index_path.relative_to(static_root).as_posix())
     return index_url
 
 
