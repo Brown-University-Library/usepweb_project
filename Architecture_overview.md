@@ -10,6 +10,7 @@ Below is a description of the flow of USEP work -- and an overview of the curren
 - [Data-flow overview](#data-flow-overview)
 - [The main parts of the architecture](#the-main-parts-of-the-architecture)
 - [How the website builds a page](#how-the-website-builds-a-page)
+- [Experimental browser search](#experimental-browser-search)
 - [What the indexer prepares](#what-the-indexer-prepares)
 - [Where maintainers can start](#where-maintainers-can-start)
 - [Update timing and failures](#update-timing-and-failures)
@@ -55,6 +56,25 @@ There are several sources of page content.
 | Publications directory ([link](https://library.brown.edu/projects/usep/publications/)) | The browser uses XSL to turn the project's bibliography XML file (`titles.xml`) into a publications list. A particular publication’s inscription list uses Solr. |
 | About, Contact, Links, and Texts ([link](https://library.brown.edu/projects/usep/about/)) | Django reads the website database and renders templates. |
 | Images ([link](https://library.brown.edu/usep_images/RI.Prov.BU.G.21.04.01-mdn-Det1.jpg)) | The browser follows image references to published USEP image files or external image URLs. |
+
+
+## Experimental browser search
+
+Open `/usep/search_experimental/` to try the browser search. The header’s Search link still opens the regular Solr search. Set `USEPWEB__LUNR_INDEX_PATH` in `.env` to the prepared JSON file. Relative paths start in the folder containing `.env`. The file is public to anyone who can open the page.
+
+Django serves the template and streams the file at `search_experimental/index.json`. The browser uses Lunr for text matches and JavaScript for dates, filters, counts and paging. Bookmark the results URL to keep those choices. Everything after `#` stays in the browser when it requests the page.
+
+The current indexer does not write this file automatically. Prepare one UTF-8 JSON object with these fields together so the search results point to the right inscriptions.
+
+| Field | Contents |
+| --- | --- |
+| `catalog.directory` | Collection codes mapped to display names. |
+| `catalog.labels` | For each of the seven advanced filters, a mapping from stored values to display labels. |
+| `catalog.rows` | An array of inscriptions. Each row has an `id`, collection code `col`, description `desc`, years `start` and `end` (or `null`), and filter values `f`. Each of the ten filter keys in `f` holds an array of distinct values. Use an empty array for missing values. |
+| `lunrIndex` | A serialized Lunr 2.3.9 index with a single `text` field. Add rows in array order, using the zero-based row number as the string reference. Disable the default pipelines and split text using the same rules as `tokens()` in [search_experimental.js](usep_app/static/usep/js/search_experimental.js). |
+| `dataRevision` | Optional source revision identifying the XML used for this file. |
+
+Write a new file and replace the previous one when the new file is complete. Open pages keep using the copy they loaded. Reloading checks for a replacement and avoids downloading an unchanged file again.
 
 
 ## What the indexer prepares
