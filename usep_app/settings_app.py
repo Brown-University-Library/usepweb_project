@@ -1,15 +1,11 @@
-# -*- coding: utf-8 -*-
-
-
-
 import os
-
 
 DOCUMENTATION_URL = 'https://github.com/Brown-University-Library/usepweb_project/blob/master/README.md'
 
 LOGIN_URL = str( os.environ['USEPWEB__LOGIN_URL'] )
 
 SOLR_URL_BASE = str( os.environ['USEPWEB__SOLR_URL_BASE'] )
+LUNR_INDEX_PATH = os.environ.get('USEPWEB__LUNR_INDEX_PATH')
 
 DISPLAY_PUBLICATIONS_BIB_URL = str( os.environ['USEPWEB__DISPLAY_PUBLICATIONS_BIB_URL'] )
 DISPLAY_PUBLICATIONS_XSL_URL = str( os.environ['USEPWEB__DISPLAY_PUBLICATIONS_XSL_URL'] )  # views.publications()

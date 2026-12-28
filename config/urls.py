@@ -1,12 +1,8 @@
-# -*- coding: utf-8 -*-
-
-from __future__ import unicode_literals
-
-from django.urls import path, re_path
 from django.contrib import admin
+from django.urls import path, re_path
 from django.views.generic import RedirectView
-from usep_app import search, views
 
+from usep_app import search, search_experimental, views
 
 admin.autodiscover()
 
@@ -28,6 +24,8 @@ urlpatterns = [
 
     re_path( r'^usep/search/$', search.search_form, name='search_url'),
     re_path( r'^usep/search/results/?$', search.results, name='search_results_url'),
+    path('usep/search_experimental/', search_experimental.search_form, name='search_experimental_url'),
+    path('usep/search_experimental/index.json', search_experimental.search_index, name='search_experimental_index_url'),
 
     re_path( r'^usep/$',  RedirectView.as_view(pattern_name='collections_url') ),
 
