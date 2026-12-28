@@ -24,7 +24,8 @@ def _index_path() -> Path | None:
     Called by: _index_url() and search_index()
     """
     filename = settings_app.LUNR_INDEX_PATH
-    return Path(settings.BASE_DIR).parent / filename if filename else None
+    index_path: Path | None = Path(settings.BASE_DIR).parent / filename if filename else None
+    return index_path
 
 
 def _index_url() -> str:
@@ -32,13 +33,15 @@ def _index_url() -> str:
     Uses the static URL for files under STATIC_ROOT and the Django endpoint elsewhere.
     Called by: search_form()
     """
+    index_url = reverse('search_experimental_index_url')
     path = _index_path()
     if path is not None and settings.STATIC_ROOT:
         index_path = path.resolve()
         static_root = Path(settings.STATIC_ROOT).resolve()
         if static_root in index_path.parents:
-            return static(index_path.relative_to(static_root).as_posix())
-    return reverse('search_experimental_index_url')
+            index_url = static(index_path.relative_to(static_root).as_posix())
+            # return static(index_path.relative_to(static_root).as_posix())
+    return index_url
 
 
 @require_safe
