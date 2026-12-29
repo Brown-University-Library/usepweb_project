@@ -292,7 +292,7 @@ function setupSearch({ catalog: { rows, labels, directory }, lunrIndex }) {
   // Each menu stores its selections as ordinary form checkboxes.
   function createPicker(key) {
     const box = el('div', 'picker'),
-      menu = el('div', 'dropdown'),
+      menu = el('fieldset', 'dropdown'),
       list = el('div', 'choices');
     const finder = fieldSearch('Find an option'),
       findBox = el('div', 'find');
@@ -326,8 +326,6 @@ function setupSearch({ catalog: { rows, labels, directory }, lunrIndex }) {
     caption.htmlFor = key;
     menu.id = 'choices-' + key;
     menu.hidden = true;
-    menu.setAttribute('role', 'group');
-    menu.setAttribute('aria-label', titles[key]);
     for (const v of Object.keys(labels[key])) {
       const cb = el('input'),
         label = el('label', 'check');
@@ -368,7 +366,7 @@ function setupSearch({ catalog: { rows, labels, directory }, lunrIndex }) {
       clear,
       button('Done', '', () => closePicker(true)),
     );
-    menu.append(findBox, list, empty, bottom);
+    menu.append(el('legend', 'sr-only', titles[key]), findBox, list, empty, bottom);
     box.append(caption, trigger, menu);
     $('options').insertBefore(box, $('forgeries'));
     pickers.set(key, picker);

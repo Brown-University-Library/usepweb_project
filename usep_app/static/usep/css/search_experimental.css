@@ -239,10 +239,6 @@ input[type='text'][aria-invalid='true'] {
   color: var(--muted);
   margin: 10px 0 26px 2px;
 }
-.examples i {
-  font-style: normal;
-  color: #859690;
-}
 .examples button {
   border-bottom: 1px dotted #718b84;
   line-height: 1.2;

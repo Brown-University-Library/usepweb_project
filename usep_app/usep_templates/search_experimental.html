@@ -67,7 +67,12 @@
       <button class="primary search-button" type="submit"><svg class="icon" aria-hidden="true"><use href="#searchIcon"/></svg>Search</button>
     </div>
     <div class="examples">
-      <span>Try</span> <button type="button">Julia</button><i>·</i><button type="button" lang="grc">χαῖρε</button><i>·</i><button type="button">CA.Berk.UC.HMA</button>
+      <span>Try</span>
+      <button type="button">Julia</button>
+      <span aria-hidden="true">·</span>
+      <button type="button" lang="grc">χαῖρε</button>
+      <span aria-hidden="true">·</span>
+      <button type="button">CA.Berk.UC.HMA</button>
     </div>
     <section class="advanced-box" aria-label="Advanced Search">
       <div class="section-heading">
@@ -110,16 +115,16 @@
     <div class="results-layout">
       <div class="matches">
         <div class="results-heading">
-          <h2 id="total" tabindex="-1" aria-live="polite"></h2>
+          <h2 id="total" tabindex="-1" aria-live="polite">Search results</h2>
           <button class="text-link" id="edit" type="button">Back to search</button>
         </div>
         <div id="items"></div>
         <nav id="pages" aria-label="Result pages"></nav>
       </div>
-      <aside id="refine" aria-label="Refine results">
+      <section id="refine" aria-label="Refine results">
         <div class="facet-header"><h2>Refine results</h2><button type="button" id="unrefine" class="text-link">Clear</button></div>
         <div id="facets"></div>
-      </aside>
+      </section>
     </div>
   </section>
 {% endblock %}
