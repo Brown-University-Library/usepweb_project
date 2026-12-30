@@ -6,12 +6,11 @@
 
 {% block list_of_states %}
 
-<!-- this will break when more countries than italy are added -->
   <nav id="listofstates" aria-label="Collections regions">
     <div id="listrow1" style="text-align:left; padding-left:1em;">
       USA:
         {% for code in region_codes %}
-         {% if code and "ITA" not in code %}
+         {% if code and "ITA" not in code and code != "AUCT" %}
       <span><a href="#{{ code|lower }}">{{ code }}</a></span>{% if not forloop.last %} | {% endif %}
       {% endif %}
 
@@ -20,11 +19,13 @@
   <div id="listrow2" style="text-align:left;padding-left:1em;">
     OTHER:
     {% for code in region_codes %}
-         {% if code and "ITA" in code %}
-      <span ><a href="#{{ code|lower }}">{{ code }}</a></span>{% if not forloop.last %} {% endif %}
+      {% if code and "ITA" in code %}
+        <span><a href="#{{ code|lower }}">{{ code }}</a></span>
       {% endif %}
-
     {% endfor %}
+    {% if sections.Auctions %}
+      {% if sections.Italy %} | {% endif %}<span><a href="#auct">AUCT</a></span>
+    {% endif %}
   </div>
   </nav>
 {% endblock list_of_states %}
@@ -47,77 +48,32 @@
 
   <div class="region">
 
-    {% regroup all_collections_dictionaries by region_name as region_list %}  {% comment %} note: no 'end_regroup' {% endcomment %}
-
-      <h2>Italy</h2>
+    {% for title, rows in sections.items %}
+      <h2{% if title == "Auctions" %} id="auct"{% endif %}>{{ title }}</h2>
       <hr>
-     {% for region_name in region_list %}
-
-      {%if "ITA" in region_name.list.0.region_code %}
-
-      {% for item in region_name.list %}
-        {% if forloop.first and item.region_code and region_name.grouper %}
-          <h3 id="{{ item.region_code|lower }}">{{ region_name.grouper }}</h3>
+      {% regroup rows by region_name as region_list %}
+      {% for region in region_list %}
+        {% if title != "Auctions" and region.list.0.region_code and region.grouper %}
+          <h3 id="{{ region.list.0.region_code|lower }}">{{ region.grouper }}</h3>
         {% endif %}
-      {% endfor %}
-
-      {% comment %} ## Collections ## {% endcomment %}
-      {% for item in region_name.list %}
-        <div class="description">
-          <a href="../collections/{{ item.collection_code }}/">{{ item.collection_code }}</a>
-          <a
-            class="js-link"
-            href="#{{ item.collection_code|lower }}-details"
-            aria-controls="{{ item.collection_code|lower }}-details"
-            aria-expanded="false"
-            style="font-weight: normal;"
-          >[More...]</a>
-          <br/>
-          <a target="_blank" href="{{ item.collection_url }}">{{ item.collection_name }}<br/>{{ item.collection_address }}</a>
-          <div class="js-info" id="{{ item.collection_code|lower }}-details">
-            <p>{{ item.collection_description|safe }}</p>
+        {% for item in region.list %}
+          <div class="description">
+            <a href="../collections/{{ item.collection_code }}/">{{ item.collection_code }}</a>
+            <a
+              class="js-link"
+              href="#{{ item.collection_code|lower }}-details"
+              aria-controls="{{ item.collection_code|lower }}-details"
+              aria-expanded="false"
+              style="font-weight: normal;"
+            >[More...]</a>
+            <br/>
+            <a target="_blank" href="{{ item.collection_url }}">{{ item.collection_name }}<br/>{{ item.collection_address }}</a>
+            <div class="js-info" id="{{ item.collection_code|lower }}-details">
+              <p>{{ item.collection_description|safe }}</p>
+            </div>
           </div>
-        </div>
-      {% endfor %}
-
-    {% endif %}
-
         {% endfor %}
-
-             <h2>USA</h2>
-      <hr>
-
-    {% for region_name in region_list %}
-
-    {%if "ITA" not in region_name.list.0.region_code %}
-
-      {% comment %} ## Region-name with anchor ## {% endcomment %}
-      {% for item in region_name.list %}
-        {% if forloop.first and item.region_code and region_name.grouper %}
-          <h3 id="{{ item.region_code|lower }}">{{ region_name.grouper }}</h3>
-        {% endif %}
       {% endfor %}
-
-      {% comment %} ## Collections ## {% endcomment %}
-      {% for item in region_name.list %}
-        <div class="description">
-          <a href="../collections/{{ item.collection_code }}/">{{ item.collection_code }}</a>
-          <a
-            class="js-link"
-            href="#{{ item.collection_code|lower }}-details"
-            aria-controls="{{ item.collection_code|lower }}-details"
-            aria-expanded="false"
-            style="font-weight: normal;"
-          >[More...]</a>
-          <br/>
-          <a target="_blank" href="{{ item.collection_url }}">{{ item.collection_name }}<br/>{{ item.collection_address }}</a>
-          <div class="js-info" id="{{ item.collection_code|lower }}-details">
-            <p>{{ item.collection_description|safe }}</p>
-          </div>
-        </div>
-      {% endfor %}
-
-      {% endif %}
     {% endfor %}
 
     <!-- end region output -->
