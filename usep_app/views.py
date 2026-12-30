@@ -11,6 +11,7 @@ from django.contrib.auth import logout
 from django.urls import reverse
 from django.http import HttpResponse, HttpResponseRedirect, HttpResponseNotFound
 from django.shortcuts import get_object_or_404, render
+from usep_app.libs.collection_sections import collection_sections
 from usep_app.libs.version_helper import Versioner
 
 
@@ -65,6 +66,7 @@ def collections( request ):
         output = '%s(%s)' % ( callback, output )
       return HttpResponse( output, content_type = 'application/javascript; charset=utf-8' )
     else:
+      data_dict['sections'] = collection_sections(data_dict['all_collections_dictionaries'])
       return render( request, 'usep_templates/collectionS.html', data_dict )
   ## work ##
   data_dict = prepare_data()
