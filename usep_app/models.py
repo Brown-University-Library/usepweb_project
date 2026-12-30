@@ -23,6 +23,7 @@ import string
 
 log = logging.getLogger(__name__)
 
+SOLR_PREVIEW_BYTES = 500
 
 
 ### django-db collection class ###
@@ -632,12 +633,12 @@ class SolrHelper(object):
         params['facet.field'] = self.default_facets
         params['facet.query'] = ["NOT {0}:*".format(f) for f in self.null_fields]
         params['q'] = q
-        log.debug( 'solr_url, `{}`'.format(self.solr_url) )
+        log.debug('solr_url, ``%s``', self.solr_url)
         r = requests.get(self.solr_url, params=params)
-        log.debug( 'r.url, `{}`'.format(r.url) )
+        log.debug('r.url, ``%s``', r.url)
         r.raise_for_status()
+        log.debug('response preview, ``%s``', r.content[:SOLR_PREVIEW_BYTES].decode('utf-8', errors='ignore'))
         resp = r.json()
-        log.debug( 'resp, ```{}```'.format(pprint.pformat(resp)) )
         return self.add_collection(resp['response']['docs']), self.facetDisplay(resp['facet_counts'], search_form), q
 
     def facetDisplay(self, facets, form=False):

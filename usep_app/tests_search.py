@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from unittest.mock import patch
 
 from django.test import SimpleTestCase
@@ -7,7 +8,7 @@ from django.urls import reverse
 from lxml import html
 from requests.exceptions import HTTPError
 
-from usep_app.models import SolrHelper
+from usep_app.models import SOLR_PREVIEW_BYTES, SolrHelper
 
 
 class SearchResultsTest(SimpleTestCase):
@@ -29,6 +30,50 @@ class SearchResultsTest(SimpleTestCase):
         test_year_range_modes_keep_signed_years().
         """
         return [call.kwargs['params']['q'] for call in self.http_get.call_args_list if call.args == (SolrHelper.solr_url,)]
+
+    def test_solr_debug_logs_request_url_and_response_preview(self) -> None:
+        """
+        Checks that the preview preserves Solr's header and indentation without pretty-printing the results.
+        """
+        reply = self.http_get.return_value
+        reply.url = 'select?q=*:*&indent=on'
+        data = {
+            'responseHeader': {'status': 0, 'params': {'q': '*:*'}},
+            'response': {'docs': [{'id': 'TEST.1', 'text': 'x' * SOLR_PREVIEW_BYTES}, {'id': 'TEST.2'}]},
+            'facet_counts': {'facet_fields': {'language': ['lat', 2]}, 'facet_queries': {}},
+        }
+        body = json.dumps(data, indent=2)
+        reply.content = body.encode('utf-8')
+        reply.json.return_value = data
+        with self.assertLogs('usep_app.models', level='DEBUG') as logs, patch('usep_app.models.pprint.pformat') as formatter:
+            docs, facets, _ = SolrHelper().query({})
+
+        formatter.assert_not_called()
+        messages = [record.getMessage() for record in logs.records]
+        self.assertIn(f'r.url, ``{reply.url}``', messages)
+        self.assertIn(f'response preview, ``{body[:SOLR_PREVIEW_BYTES]}``', messages)
+        self.assertEqual([doc['id'] for doc in docs], ['TEST.1', 'TEST.2'])
+        self.assertEqual(facets, {'language': [('lat', 2)]})
+
+    def test_solr_preview_omits_partial_utf8_character(self) -> None:
+        """
+        Checks that a Greek letter split at the byte limit remains intact in the search results.
+        """
+        reply = self.http_get.return_value
+        data = {
+            'response': {'docs': [{'id': 'TEST.1', 'text': 'λίθος'}]},
+            'facet_counts': {'facet_fields': {}, 'facet_queries': {}},
+        }
+        body = json.dumps(data, ensure_ascii=False)
+        reply.content = body.encode('utf-8')
+        reply.json.return_value = data
+        prefix = body.partition('λ')[0]
+        limit = len(prefix.encode('utf-8')) + 1
+        with patch('usep_app.models.SOLR_PREVIEW_BYTES', limit), self.assertLogs('usep_app.models', level='DEBUG') as logs:
+            docs, _, _ = SolrHelper().query({})
+
+        self.assertIn(f'response preview, ``{prefix}``', [record.getMessage() for record in logs.records])
+        self.assertEqual(docs[0]['text'], 'λίθος')
 
     def test_search_form_offers_languages_from_the_index(self) -> None:
         """
