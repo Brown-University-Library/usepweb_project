@@ -1,3 +1,5 @@
+import errno
+import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -8,6 +10,8 @@ from django.test import SimpleTestCase
 from django.urls import reverse
 
 from usep_app import settings_app
+
+LOGGER = 'usep_app.search_experimental'
 
 
 class ExperimentalSearchTest(SimpleTestCase):
@@ -47,10 +51,19 @@ class ExperimentalSearchTest(SimpleTestCase):
         """
         folder = self.index.parent
         relative = Path('static/search/usep search.json')
+        (folder / relative).parent.mkdir(parents=True)
         with self.settings(BASE_DIR=folder / 'project', STATIC_ROOT=folder / 'static', STATIC_URL='/assets/'):
             for filename in (folder / relative, relative):
                 with self.subTest(filename=filename), patch.object(settings_app, 'LUNR_INDEX_PATH', str(filename)):
-                    response = self.client.get(reverse('search_experimental_url'))
+                    with self.assertLogs(LOGGER, level='DEBUG') as logs:
+                        response = self.client.get(reverse('search_experimental_url'))
+                    messages = '\n'.join(logs.output)
+                    self.assertIn(f'USEPWEB__LUNR_INDEX_PATH, ``{filename}``', messages)
+                    self.assertIn(f'resolved index_path, ``{(folder / relative).resolve()}``', messages)
+                    self.assertIn(f'resolved static_root, ``{(folder / "static").resolve()}``', messages)
+                    self.assertIn('is_file, ``False``, parent_is_dir, ``True``', messages)
+                    self.assertIn('Using static URL', messages)
+                    self.assertIn('index_url, ``/assets/search/usep%20search.json``', messages)
                     self.assertContains(response, 'data-index-url="/assets/search/usep%20search.json"')
                     self.assertNotContains(response, str(folder))
 
@@ -62,7 +75,11 @@ class ExperimentalSearchTest(SimpleTestCase):
         with self.settings(BASE_DIR=folder / 'project', STATIC_ROOT=folder / 'static'):
             for filename in ('static-backup/catalog.json', 'static/../catalog.json', None):
                 with self.subTest(filename=filename), patch.object(settings_app, 'LUNR_INDEX_PATH', filename):
-                    response = self.client.get(reverse('search_experimental_url'))
+                    with self.assertLogs(LOGGER, level='DEBUG') as logs:
+                        response = self.client.get(reverse('search_experimental_url'))
+                    messages = '\n'.join(logs.output)
+                    self.assertIn('outside STATIC_ROOT' if filename else 'unset or empty', messages)
+                    self.assertIn(f'index_url, ``{self.index_url}``', messages)
                     self.assertContains(response, f'data-index-url="{self.index_url}"')
                     self.assertNotContains(response, str(folder))
 
@@ -83,7 +100,11 @@ class ExperimentalSearchTest(SimpleTestCase):
         """
         original = '{"text":"χαῖρε"}'.encode()
         self.index.write_bytes(original)
-        response = self.client.get(self.index_url)
+        with self.assertLogs(LOGGER, level='DEBUG') as logs:
+            response = self.client.get(self.index_url)
+        messages = '\n'.join(logs.output)
+        self.assertIn(f'stat.st_size, ``{len(original)}``, response.status_code, ``200``', messages)
+        self.assertNotIn('χαῖρε', messages)
         assert isinstance(response, FileResponse)
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response['Content-Type'], 'application/json')
@@ -113,13 +134,24 @@ class ExperimentalSearchTest(SimpleTestCase):
             assert isinstance(response, FileResponse)
             self.assertEqual(response.getvalue(), b'{}')
 
-    def test_missing_file_or_setting(self) -> None:
+    def test_missing_file_directory_or_setting(self) -> None:
         """
-        Checks that unavailable search data gets a clear error without disclosing the configured path.
+        Checks that the log distinguishes missing settings, files and directories without exposing paths to the browser.
         """
-        for filename in (None, str(self.index)):
+        missing_parent = self.index.parent / 'missing' / self.index.name
+        cases = [(None, None), ('', None), (str(self.index), True), (str(missing_parent), False)]
+        for filename, parent_is_dir in cases:
             with self.subTest(filename=filename), patch.object(settings_app, 'LUNR_INDEX_PATH', filename):
-                response = self.client.get(self.index_url)
+                with self.assertLogs(LOGGER, level='WARNING') as logs:
+                    response = self.client.get(self.index_url)
+                warning = logs.records[0].getMessage()
+                if filename:
+                    self.assertIn(f'path, ``{filename}``', warning)
+                    self.assertIn(f'errno, ``{errno.ENOENT}``', warning)
+                    self.assertIn(os.strerror(errno.ENOENT), warning)
+                    self.assertIn(f'parent_is_dir, ``{parent_is_dir}``', warning)
+                else:
+                    self.assertIn('USEPWEB__LUNR_INDEX_PATH is unset or empty', warning)
                 assert isinstance(response, JsonResponse)
                 self.assertEqual(response.status_code, 503)
                 self.assertJSONEqual(response.content, {'error': 'Search data is unavailable.'})
