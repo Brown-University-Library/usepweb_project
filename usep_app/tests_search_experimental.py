@@ -5,9 +5,10 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from django.contrib.staticfiles.storage import staticfiles_storage
-from django.http import FileResponse, HttpResponseNotModified, JsonResponse
+from django.http import FileResponse, HttpResponse, HttpResponseNotModified, JsonResponse
 from django.test import SimpleTestCase
 from django.urls import reverse
+from lxml import html
 
 from usep_app import settings_app
 
@@ -44,6 +45,19 @@ class ExperimentalSearchTest(SimpleTestCase):
         self.assertContains(response, 'usep/js/search_experimental.js')
         self.assertContains(response, f'data-index-url="{self.index_url}"')
         self.assertNotContains(response, str(self.index))
+
+    def test_page_preloads_the_index_once(self) -> None:
+        """
+        Checks that the page preloads the same URL the form fetches for both static and Django-served files.
+        """
+        for static_root in (self.index.parent, self.index.parent / 'static'):
+            with self.subTest(static_root=static_root), self.settings(STATIC_ROOT=static_root, STATIC_URL='/assets/'):
+                response = self.client.get(reverse('search_experimental_url'))
+                assert isinstance(response, HttpResponse)
+                page = html.fromstring(response.content)
+                index_url = page.get_element_by_id('searchform').attrib['data-index-url']
+                preloads = page.xpath('//head/link[@rel="preload" and @as="fetch" and @crossorigin="anonymous"]/@href')
+                self.assertEqual(preloads, [index_url])
 
     def test_page_uses_static_url_for_index_under_static_root(self) -> None:
         """

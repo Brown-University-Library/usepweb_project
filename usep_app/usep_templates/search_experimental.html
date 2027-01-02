@@ -6,6 +6,7 @@
 
 {% block in_page_css %}
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preload" href="{{ index_url }}" as="fetch" crossorigin="anonymous">
   <link rel="stylesheet" href="{% static 'usep/css/search_experimental.css' %}">
   <script defer src="{% static 'usep/js/lunr-2.3.9.min.js' %}"></script>
   <script defer src="{% static 'usep/js/search_experimental.js' %}"></script>
